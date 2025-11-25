@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Permintaan Maaf Romantis</title>
+  
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+
+  <style>
+    /* --- CSS UTAMA (GAYA, LAYOUT, DAN ANIMASI) --- */
+    
+    body {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: 'Georgia', serif;
+        width: 100%;
+        min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    .app-container {
+        width: 100%;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 32px 24px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* --- Gaya Amplop --- */
+    .envelope {
+        width: 300px;
+        height: 200px;
+        background-color: #fce7f3;
+        border-radius: 10px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        position: relative;
+        cursor: pointer;
+        transition: all 0.5s ease-out;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transform: scale(1);
+    }
+
+    .envelope:hover {
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        transform: scale(1.05);
+    }
+
+    .body {
+        width: 100%;
+        height: 100%;
+        background-color: #fce7f3;
+        position: absolute;
+        top: 0;
+        left: 0;
+        border-radius: 10px;
+    }
+
+    .flap {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #f8b4d9;
+        border-radius: 10px 10px 0 0;
+        z-index: 3;
+        transform-origin: top;
+        transition: transform 0.5s ease-in-out;
+        clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
+        border-bottom: 2px solid #ec4899;
+    }
+
+    .cover-triangle {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 4;
+        clip-path: polygon(0 0, 50% 100%, 100% 0);
+        background-color: #ec4899;
+        border-radius: 10px 10px 0 0;
+        transform-origin: top;
+        transition: transform 0.5s ease-in-out;
+    }
+
+    .open-prompt {
+        position: absolute;
+        bottom: -30px;
+        font-size: 14px;
+        color: white;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        z-index: 2;
+        transition: opacity 0.3s ease;
+    }
+
+    /* Status Terbuka */
+    .envelope.open .cover-triangle {
+        transform: rotateX(180deg);
+        z-index: 1;
+    }
+
+    .envelope.open .flap {
+        transform: rotateX(180deg);
+        z-index: 1;
+    }
+
+    .envelope.open .open-prompt {
+        opacity: 0;
+    }
+
+    /* --- Gaya Kartu Surat (Letter) --- */
+    .letter {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.8);
+        opacity: 0;
+        transition: all 0.8s ease-out;
+        z-index: 5;
+        padding: 32px;
+        width: 90%;
+        height: 85%;
+        max-width: none;
+        background: white;
+        overflow: hidden;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        border: 1px solid #ddd;
+    }
+    
+    .envelope.open .letter {
+        top: 50%; 
+        left: 50%;
+        
+        /* PENTING: PROPERTI TRANSISI */
+        transition: all 0.5s ease-out; 
+        
+        /* Atur Dimensi (Landscape untuk Layar Besar/Laptop) */
+        width: 70vw; 
+        max-width: 700px; 
+        min-height: 400px; 
+        height: auto;
+        max-height: 80vh;
+        
+        /* Pastikan properti TRANSFORM disetel ke nilai akhir sebelum animasi */
+        transform: translate(-50%, -50%); 
+        
+        opacity: 1;
+        position: fixed; 
+        border-radius: 8px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        padding: 48px 40px;
+        z-index: 15;
+        
+        /* Terapkan ANIMASI untuk pergerakan awal */
+        animation: slideInLetter 1.2s forwards 0.3s; 
+        overflow-y: auto; 
+    }
+
+    @keyframes slideInLetter {
+        0% {
+            opacity: 0;
+            /* Mulai dari dalam amplop (agak ke bawah) dan kecil */
+            transform: translate(-50%, 0) scale(0.7); 
+        }
+        30% {
+            opacity: 0.8;
+            /* Kertas mulai keluar dengan cepat */
+            transform: translate(-50%, -200px) scale(1);
+        }
+        100% {
+            opacity: 1;
+            /* Berakhir di posisi tengah layar (final) */
+            transform: translate(-50%, -50%); 
+        }
+    }
+
+    /* Sembunyikan hati mengambang pada awalnya */
+    .floating-hearts {
+        opacity: 0;
+        transition: opacity 1s ease-in 1s;
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .envelope.open + .floating-hearts {
+        opacity: 1;
+    }
+
+    /* --- Efek Hati Mengambang --- */
+    .heart {
+        position: absolute;
+        font-size: 24px;
+        animation: float 8s infinite ease-in-out;
+        opacity: 0;
+    }
+
+    .heart:nth-child(1) { left: 10%; animation-delay: 0s; }
+    .heart:nth-child(2) { left: 25%; animation-delay: 2s; }
+    .heart:nth-child(3) { left: 40%; animation-delay: 4s; }
+    .heart:nth-child(4) { left: 55%; animation-delay: 1s; }
+    .heart:nth-child(5) { left: 70%; animation-delay: 3s; }
+    .heart:nth-child(6) { left: 85%; animation-delay: 5s; }
+
+    @keyframes float {
+        0% {
+            bottom: -10%;
+            opacity: 0;
+            transform: translateX(0) rotate(0deg);
+        }
+        25% {
+            opacity: 0.7;
+            transform: translateX(20px) rotate(45deg);
+        }
+        50% {
+            transform: translateX(-20px) rotate(-45deg);
+        }
+        75% {
+            opacity: 0.5;
+            transform: translateX(15px) rotate(30deg);
+        }
+        100% {
+            bottom: 110%;
+            opacity: 0;
+            transform: translateX(0) rotate(0deg);
+        }
+    }
+
+    /* --- Gaya Kartu Konten --- */
+    .content-card {
+        text-align: center;
+        position: relative;
+        z-index: 2;
+    }
+
+    /* Gaya Frame Foto */
+    .photo-frame {
+        width: 180px; 
+        height: 180px;
+        margin: 0 auto 32px;
+        border-radius: 12px; 
+        overflow: hidden;
+        border: 4px solid #f8b4d9; 
+        box-shadow: 0 6px 20px rgba(248, 180, 217, 0.3); 
+        position: relative;
+        animation: pulse 2s infinite;
+    }
+
+    /* Gaya Foto Asli (Baru Ditambahkan) */
+    .photo-real {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    /* Sembunyikan Placeholder (Jika masih ada) */
+    .photo-placeholder {
+        display: none; 
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+            box-shadow: 0 8px 24px rgba(248, 180, 217, 0.4);
+        }
+        50% {
+            transform: scale(1.05);
+            box-shadow: 0 12px 32px rgba(248, 180, 217, 0.6);
+        }
+    }
+
+    .main-title {
+        font-size: 36px;
+        color: #d946ef;
+        margin: 0 0 24px 0;
+        font-weight: bold;
+        text-shadow: 2px 2px 4px rgba(217, 70, 239, 0.2);
+    }
+
+    /* Revisi Teks: Rata Tengah dan Tanpa Padding Mepet */
+    .apology-text {
+        font-size: 18px;
+        color: #4b5563;
+        line-height: 1.8;
+        padding: 0; /* Hapus padding horizontal yang mengganggu */
+        text-align: center; 
+        max-width: 90%; 
+        margin: 0 auto 24px auto;
+    }
+
+    .love-text {
+        font-size: 20px;
+        color: #ec4899;
+        font-style: italic;
+        text-align: center;
+        margin: 0 auto 32px auto;
+        font-weight: 500;
+    }
+
+    .apology-button {
+        background: linear-gradient(135deg, #ec4899 0%, #d946ef 100%);
+        color: white;
+        border: none;
+        padding: 16px 48px;
+        font-size: 18px;
+        border-radius: 50px;
+        cursor: pointer;
+        font-weight: bold;
+        box-shadow: 0 8px 24px rgba(236, 72, 153, 0.4);
+        transition: all 0.3s ease;
+        font-family: 'Georgia', serif;
+    }
+
+    /* ... (Gaya Tombol Lainnya) ... */
+
+    .response-message {
+        margin-top: 32px;
+        font-size: 24px;
+        color: #d946ef;
+        font-weight: bold;
+        opacity: 0;
+        transform: scale(0.8);
+        transition: all 0.5s ease;
+    }
+
+    .response-message.show {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    /* ... (Gaya Sparkle) ... */
+
+    /* Media query untuk mobile: proporsi vertikal */
+    @media (max-width: 640px) {
+        .envelope.open .letter {
+            width: 90vw; 
+            max-width: none; 
+            min-height: 70vh; 
+            max-height: none;
+            padding: 32px 24px;
+            overflow-y: auto;
+        }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="envelope" id="envelope">
+      <div class="flap"></div>
+      <div class="body"></div>
+      <div class="cover-triangle"></div>
+      
+      <main class="content-card letter" id="letter">
+        <div class="photo-frame">
+          <img src="ayg.jpg" alt="Foto Pasangan" class="photo-real">
+        </div>
+        
+        <h1 class="main-title" id="mainTitle">Maafkan Aku Sayang</h1>
+        <p class="apology-text" id="apologyMessage">Aku tahu aku salah dan menyakiti hatimu. Maafkan aku sayang, aku tidak bermaksud membuatmu sedih. Aku janji akan lebih baik lagi dan tidak akan mengulangi kesalahan yang sama.</p>
+        <p class="love-text" id="loveMessage">Kamu adalah segalanya untukku, dan aku tidak bisa membayangkan hidup tanpamu ❤️</p>
+        <button class="apology-button" id="apologyButton">Ya, Aku Maafkan 💖</button>
+        <div class="response-message" id="responseMessage">
+          Terima kasih sudah memaafkan aku ❤️
+        </div>
+      </main>
+      
+      <p class="open-prompt" id="openPrompt">Ketuk untuk Membuka 👆</p>
+    </div>
+    
+    <audio id="backgroundMusic" loop>
+      <source src="your_music_file.mp3" type="audio/mp3"> 
+      Browser Anda tidak mendukung elemen audio.
+    </audio>
+
+    <div class="floating-hearts" id="floatingHearts">
+      <div class="heart">💕</div>
+      <div class="heart">💖</div>
+      <div class="heart">💗</div>
+      <div class="heart">💝</div>
+      <div class="heart">💓</div>
+      <div class="heart">💞</div>
+    </div>
+
+  </div>
+  
+  <script>
+    const defaultConfig = {
+      background_color: "#667eea",
+      card_color: "#ffffff",
+      primary_color: "#d946ef",
+      text_color: "#4b5563",
+      accent_color: "#ec4899",
+      font_family: "Georgia",
+      font_size: 16,
+      main_title: "Maafkan Aku Sayang",
+      apology_message: "Aku tahu aku salah dan menyakiti hatimu. Maafkan aku sayang, aku tidak bermaksud membuatmu sedih. Aku janji akan lebih baik lagi dan tidak akan mengulangi kesalahan yang sama.",
+      love_message: "Kamu adalah segalanya untukku, dan aku tidak bisa membayangkan hidup tanpamu ❤️",
+      button_text: "Ya, Aku Maafkan 💖",
+      response_text: "Terima kasih sudah memaafkan aku ❤️"
+    };
+
+    /**
+     * Membuat efek kilauan (sparkle) pada koordinat tertentu.
+     */
+    function createSparkles(x, y) {
+      const sparkles = ['✨', '💫', '⭐', '🌟', '💝'];
+      const count = 8;
+      
+      for (let i = 0; i < count; i++) {
+        const sparkle = document.createElement('div');
+        sparkle.className = 'sparkle';
+        sparkle.textContent = sparkles[Math.floor(Math.random() * sparkles.length)];
+        
+        const angle = (Math.PI * 2 * i) / count;
+        const distance = 100;
+        const tx = Math.cos(angle) * distance;
+        const ty = Math.sin(angle) * distance;
+        
+        sparkle.style.cssText = `
+          left: ${x}px;
+          top: ${y}px;
+          --tx: ${tx}px;
+          --ty: ${ty}px;
+        `;
+        
+        document.body.appendChild(sparkle);
+        
+        setTimeout(() => sparkle.remove(), 1000);
+      }
+    }
+
+    /**
+     * Mengubah gaya dan teks berdasarkan objek konfigurasi.
+     */
+    async function onConfigChange(config) {
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = 'Georgia, serif';
+
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+      const primaryColor = config.primary_color || defaultConfig.primary_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      const accentColor = config.accent_color || defaultConfig.accent_color;
+
+      document.querySelector('.app-container').style.background = `linear-gradient(135deg, ${backgroundColor} 0%, ${accentColor} 100%)`;
+
+      const mainTitle = document.getElementById('mainTitle');
+      mainTitle.textContent = config.main_title || defaultConfig.main_title;
+      mainTitle.style.fontSize = `${baseSize * 2.25}px`;
+      mainTitle.style.color = primaryColor;
+      mainTitle.style.fontFamily = `${customFont}, ${baseFontStack}`;
+
+      const apologyMessage = document.getElementById('apologyMessage');
+      apologyMessage.textContent = config.apology_message || defaultConfig.apology_message;
+      apologyMessage.style.fontSize = `${baseSize * 1.125}px`;
+      apologyMessage.style.color = textColor;
+      apologyMessage.style.fontFamily = `${customFont}, ${baseFontStack}`;
+
+      const loveMessage = document.getElementById('loveMessage');
+      loveMessage.textContent = config.love_message || defaultConfig.love_message;
+      loveMessage.style.fontSize = `${baseSize * 1.25}px`;
+      loveMessage.style.color = accentColor;
+      loveMessage.style.fontFamily = `${customFont}, ${baseFontStack}`;
+
+      const apologyButton = document.getElementById('apologyButton');
+      apologyButton.textContent = config.button_text || defaultConfig.button_text;
+      apologyButton.style.fontSize = `${baseSize * 1.125}px`;
+      apologyButton.style.background = `linear-gradient(135deg, ${accentColor} 0%, ${primaryColor} 100%)`;
+      apologyButton.style.fontFamily = `${customFont}, ${baseFontStack}`;
+
+      const responseMessage = document.getElementById('responseMessage');
+      responseMessage.textContent = config.response_text || defaultConfig.response_text;
+      responseMessage.style.fontSize = `${baseSize * 1.5}px`;
+      responseMessage.style.color = primaryColor;
+      responseMessage.style.fontFamily = `${customFont}, ${baseFontStack}`;
+    }
+
+
+    // --- LOGIKA UTAMA (Event Listeners) ---
+
+    const envelope = document.getElementById('envelope');
+    const music = document.getElementById('backgroundMusic');
+    let isOpened = false;
+
+    // 1. Logika Pembukaan Amplop
+    envelope.addEventListener('click', function() {
+      if (!isOpened) {
+        this.classList.add('open');
+        isOpened = true;
+        
+        // Putar Musik
+        music.volume = 0.6;
+        music.play().catch(error => {
+            console.log("Autoplay gagal:", error);
+        });
+
+        // Hapus event listener dan pointer events agar amplop tidak bisa diklik lagi
+        this.removeEventListener('click', arguments.callee);
+        this.style.pointerEvents = 'none';
+      }
+    });
+
+    // 2. Logika Tombol 'Maafkan Aku'
+    document.getElementById('apologyButton').addEventListener('click', function(e) {
+      const rect = this.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      
+      createSparkles(x, y);
+      
+      document.getElementById('responseMessage').classList.add('show');
+      
+      this.style.transform = 'scale(0.95)';
+      setTimeout(() => {
+        this.style.transform = 'scale(1)';
+      }, 200);
+    });
+
+    // Panggil onConfigChange saat halaman dimuat
+    document.addEventListener('DOMContentLoaded', () => {
+        onConfigChange(defaultConfig);
+    });
+  </script>
+</body>
+</html>
